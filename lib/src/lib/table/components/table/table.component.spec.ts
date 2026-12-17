@@ -1,3 +1,4 @@
+import { Mock } from 'vitest';
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { APP_BASE_HREF } from '@angular/common';
@@ -49,7 +50,7 @@ class HostComponent {
   public readonly expandedRows = signal<Row[]>([]);
   public readonly withDetail = signal(true);
   public readonly toggles: { row: Row; expanded: boolean }[] = [];
-  public readonly onRowClick = jest.fn();
+  public readonly onRowClick = vi.fn();
   public readonly trackBy = (_: number, row: Row): number => row.id;
 }
 
@@ -250,7 +251,7 @@ class RowLinkHostComponent {
     { id: 2, name: 'lucie' },
     { id: 3, name: 'rob' },
   ];
-  public readonly action = jest.fn();
+  public readonly action = vi.fn();
   public readonly actions: TableRowAction<Row>[] = [{ label: 'delete', type: 'icon', action: this.action }];
   // row 2 is not a link, row 3 passes a UrlTree
   public readonly rowLink = signal<((row: Row) => Lab900TableRowLink | null) | undefined>(row => {
@@ -261,7 +262,7 @@ class RowLinkHostComponent {
       ? this.router.createUrlTree(['/orders', row.id], { queryParams: { tab: 'lines' } })
       : ['/orders', row.id * this.version];
   });
-  public readonly onRowClick = signal<jest.Mock | undefined>(jest.fn());
+  public readonly onRowClick = signal<Mock | undefined>(vi.fn());
   public readonly rowLinkLabel = (row: Row): string | null => (row.id === 1 ? 'Open order 1' : null);
   public readonly trackBy = (_: number, row: Row): number => row.id;
 }
@@ -403,7 +404,7 @@ describe('Lab900TableComponent row links', () => {
 
   it('does not resolve UrlTree links again after a navigation', async () => {
     const router = TestBed.inject(Router);
-    const rowLink = jest.fn((row: Row) => router.createUrlTree(['/orders', row.id]));
+    const rowLink = vi.fn((row: Row) => router.createUrlTree(['/orders', row.id]));
     host.rowLink.set(rowLink);
     await render();
     rowLink.mockClear();

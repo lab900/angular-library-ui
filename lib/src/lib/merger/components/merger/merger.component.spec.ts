@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TESTING_PROVIDERS } from '../../../testing/testing.providers';
 import { Lab900MergerComponent } from './merger.component';
 import { MergeConfig } from '../../models/merge-config.model';
@@ -42,12 +42,12 @@ describe('Lab900MergerComponent', () => {
   let component: Lab900MergerComponent<TestData>;
   let fixture: ComponentFixture<Lab900MergerComponent<TestData>>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [Lab900MergerComponent],
       providers: [...TESTING_PROVIDERS],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(Lab900MergerComponent<TestData>);

@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm i                      # install
 npm start                  # dev server for the showcase app on port 4900 (set in angular.json)
-npm test                   # Jest
-npm run test:silent        # same, no console output (used by the pipeline)
+npm test                   # ng test ui: Vitest through @angular/build:unit-test
+npm run test:silent        # same, dot reporter (used by the pipeline)
 npm run lint               # ESLint on both projects
 npm run prettier           # format the whole repo
 npm run build:ui           # build the library to dist/@lab900/ui
@@ -19,12 +19,9 @@ npm run build              # build the showcase app
 Run one test file or one test:
 
 ```bash
-npm test -- --testPathPatterns=table-cell
-npm test -- --testNamePattern="should create"
+npm test -- --include='**/table-cell*.spec.ts'
+npm test -- --filter='should create'
 ```
-
-Jest runs directly and not through an Angular builder, so every flag is a plain Jest flag.
-There is no `ng test` target, and `angular.json` has no `test` target.
 
 ## Workspace layout
 
@@ -35,8 +32,8 @@ One Angular workspace holds two projects:
 
 The showcase compiles the library **from source**, not from `dist`:
 
-- `@lab900/ui` maps to `lib/src/public-api.ts` through `paths` in `tsconfig.json`.
-- Jest maps the same name through `moduleNameMapper` in `jest.config.js`.
+- `@lab900/ui` maps to `lib/src/public-api.ts` through `paths` in `tsconfig.json`. That is the
+  only place; `lib/tsconfig.spec.json` extends it.
 - `src/styles.scss` uses `lib/_theming.scss` with `@use '../lib/theming'`.
 
 So a library change reloads the app immediately. Build the library only to inspect the
@@ -116,18 +113,19 @@ Descriptions come from the JSDoc in `lib/`, so document a new public field there
 
 ## Testing
 
-Jest with `jest-preset-angular`, run directly. `jest.config.js` is the whole configuration: no
-builder injects hidden keys. The preset supplies the Angular transform, `tsconfig.spec.json` and
-the jsdom environment.
+Vitest through `@angular/build:unit-test`. The `test` target of the `ui` project in
+`angular.json` is the whole configuration: jsdom, the zone based TestBed (`polyfills: zone.js,
+zone.js/testing`, because the library uses zone.js) and `isolate: true`, so every spec file gets a
+fresh module registry. Specs are type checked against `lib/tsconfig.spec.json`; `describe`, `it`,
+`expect` and `vi` are globals. Mock with `vi.fn()` / `vi.spyOn()`; there is no ng-mocks.
 
-`setup-jest.ts` owns the test environment. It calls `setupZoneTestEnv()`, because the library
-uses zone.js. It defines `window.matchMedia`, which jsdom lacks and Material's `MediaMatcher`
-needs. It calls `ngMocks.autoSpy('jest')`, so every `ng-mocks` mock method is already a spy. The
-file is in the `include` of `tsconfig.spec.json`, so `tsc` checks it.
+`waitForAsync` and `fakeAsync` need the Jasmine/Jest ProxyZone, which Vitest lacks. Use an `async`
+`beforeEach` that awaits `compileComponents()`, and `await fixture.whenStable()`.
 
 Use `TESTING_PROVIDERS` or `TABLE_TESTING_PROVIDERS` from
 `lib/src/lib/testing/testing.providers.ts` in `TestBed`. Set signal inputs with
-`fixture.componentRef.setInput(...)`. Test roots are `src/` and `lib/`.
+`fixture.componentRef.setInput(...)`. Specs live next to the code in `lib/`; the showcase app has
+none.
 
 ## Conventions and constraints
 

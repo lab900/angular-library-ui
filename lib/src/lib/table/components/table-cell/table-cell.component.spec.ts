@@ -1,7 +1,6 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTable } from '@angular/material/table';
 import { TABLE_TESTING_PROVIDERS } from '../../../testing/testing.providers';
-import { MockProvider } from 'ng-mocks';
 import { Lab900TableCellComponent } from './table-cell.component';
 import { TableCell } from '../../models/table-cell.model';
 
@@ -10,12 +9,15 @@ describe('Lab900TableCellComponent', () => {
   let fixture: ComponentFixture<Lab900TableCellComponent>;
   let table: MatTable<any>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [Lab900TableCellComponent],
-      providers: [...TABLE_TESTING_PROVIDERS, MockProvider(MatTable)],
+      providers: [
+        ...TABLE_TESTING_PROVIDERS,
+        { provide: MatTable, useValue: { addColumnDef: vi.fn(), removeColumnDef: vi.fn() } },
+      ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(Lab900TableCellComponent);
@@ -28,7 +30,7 @@ describe('Lab900TableCellComponent', () => {
   });
 
   it('should add column definition on init', () => {
-    jest.spyOn(component, 'columnDef').mockReturnValue({} as any);
+    vi.spyOn(component, 'columnDef').mockReturnValue({} as any);
     component.ngOnInit();
     expect(table.addColumnDef).toHaveBeenCalled();
   });
@@ -39,7 +41,7 @@ describe('Lab900TableCellComponent', () => {
   });
 
   it('should emit headerClick event when handleHeaderClick is called and sorting is enabled', () => {
-    jest.spyOn(component['headerClick'], 'emit');
+    vi.spyOn(component['headerClick'], 'emit');
     fixture.componentRef.setInput('disableSort', false);
     const cell: TableCell<any> = {} as any;
     component.handleHeaderClick(cell);
@@ -47,7 +49,7 @@ describe('Lab900TableCellComponent', () => {
   });
 
   it('should not emit headerClick event when handleHeaderClick is called and sorting is disabled', () => {
-    jest.spyOn(component['headerClick'], 'emit');
+    vi.spyOn(component['headerClick'], 'emit');
     fixture.componentRef.setInput('disableSort', true);
     const cell: TableCell<any> = {} as any;
     component.handleHeaderClick(cell);
