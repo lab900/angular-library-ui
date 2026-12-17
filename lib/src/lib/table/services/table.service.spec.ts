@@ -3,9 +3,9 @@ import { Lab900TableService } from './table.service';
 
 class ResizeObserverMock {
   public static instances: ResizeObserverMock[] = [];
-  public readonly observe = jest.fn();
-  public readonly unobserve = jest.fn();
-  public readonly disconnect = jest.fn();
+  public readonly observe = vi.fn();
+  public readonly unobserve = vi.fn();
+  public readonly disconnect = vi.fn();
 
   public constructor(public readonly callback: ResizeObserverCallback) {
     ResizeObserverMock.instances.push(this);
@@ -20,7 +20,7 @@ class ResizeObserverMock {
 }
 
 describe('Lab900TableService resize observer', () => {
-  let service: Lab900TableService;
+  let service: Lab900TableService<object, unknown>;
   const originalResizeObserver = (globalThis as any).ResizeObserver;
 
   beforeEach(() => {
@@ -37,8 +37,8 @@ describe('Lab900TableService resize observer', () => {
   it('uses one observer for all elements and calls the matching callback', () => {
     const first = document.createElement('div');
     const second = document.createElement('div');
-    const firstCallback = jest.fn();
-    const secondCallback = jest.fn();
+    const firstCallback = vi.fn();
+    const secondCallback = vi.fn();
 
     service.observeResize(first, firstCallback);
     service.observeResize(second, secondCallback);
@@ -54,7 +54,7 @@ describe('Lab900TableService resize observer', () => {
 
   it('stops calling the callback of an unobserved element', () => {
     const element = document.createElement('div');
-    const callback = jest.fn();
+    const callback = vi.fn();
     service.observeResize(element, callback);
     service.unobserveResize(element);
 
@@ -65,7 +65,7 @@ describe('Lab900TableService resize observer', () => {
   });
 
   it('disconnects the observer when the service is destroyed', () => {
-    service.observeResize(document.createElement('div'), jest.fn());
+    service.observeResize(document.createElement('div'), vi.fn());
     service.ngOnDestroy();
     expect(ResizeObserverMock.instances[0].disconnect).toHaveBeenCalled();
   });

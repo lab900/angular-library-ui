@@ -18,11 +18,12 @@ export class Lab900TableRowDetailDirective<T = any> {
    */
   public readonly lab900TableRowDetailOf = input<T[] | null | undefined>(undefined);
 
+  /* eslint-disable @typescript-eslint/no-unused-vars -- the parameters only exist for the type predicate */
   public static ngTemplateContextGuard<T>(
     _dir: Lab900TableRowDetailDirective<T>,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the parameter only exists for the type predicate
     ctx: unknown
   ): ctx is Lab900TableRowDetailContext<T> {
     return true;
   }
+  /* eslint-enable @typescript-eslint/no-unused-vars */
 }

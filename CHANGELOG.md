@@ -4,6 +4,14 @@ All notable changes to `@lab900/ui` are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The major version follows the Angular major version.
 Breaking changes are marked **BREAKING**.
 
+## [Unreleased]
+
+### Changed
+
+- Built with Angular 22.3. The peer dependency ranges are unchanged.
+- Development only: the unit tests run with Vitest through `ng test` instead of Jest, and the open Dependabot
+  alerts on the build and test tooling are resolved.
+
 ## [22.2.0] - 2026-10-29
 
 ### Added
