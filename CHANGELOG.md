@@ -12,6 +12,14 @@ Breaking changes are marked **BREAKING**.
 - Development only: the unit tests run with Vitest through `ng test` instead of Jest, and the open Dependabot
   alerts on the build and test tooling are resolved.
 
+### Fixed
+
+- `lab900-table` no longer runs a change detection pass per cell that scrolls into view. The deferred cells used
+  `@defer (on viewport)`, which calls `NgZone.run` once per cell; without `runCoalescing` in the app, a table of
+  100 rows x 30 columns ran up to 3000 passes over the whole app after a reload. The cells now share one
+  IntersectionObserver that runs outside the Angular zone and start with `@defer (when ...)`, so the cells that come
+  into view together cost one pass. The cells still render only when they come into view.
+
 ## [22.2.0] - 2026-10-29
 
 ### Added
