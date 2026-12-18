@@ -32,6 +32,7 @@ import { DefaultColumnHeaderRendererComponent } from '../../column-header-render
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableCellInnerComponent } from '../table-cell-inner/table-cell-inner.component';
 import { TableCellEventsDirective } from '../../directives/table-cell-events.directive';
+import { TableCellVisibleDirective } from '../../directives/table-cell-visible.directive';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
@@ -45,6 +46,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
     NgTemplateOutlet,
     TableCellInnerComponent,
     TableCellEventsDirective,
+    TableCellVisibleDirective,
     MatTooltip,
     MatHeaderCell,
     MatColumnDef,

@@ -23,7 +23,9 @@
     *matCellDef="let element; let rowIndex = dataIndex"
     [style.width]="columnWidth()"
     [style.max-width]="columnMaxWidth()"
-    class="lab900-td">
+    class="lab900-td"
+    lab900TableCellVisible
+    #cellVisibility="lab900TableCellVisible">
     @let rowLink = rowLinks()[rowIndex];
     @let rowLinkCellIndex = rowLink ? rowLink.cellKeys.indexOf(cell().key) : -1;
     <!-- outside the defer block, so rows below the fold are links too -->
@@ -41,7 +43,8 @@
       <ng-container *ngTemplateOutlet="cellContent" />
     }
     <ng-template #cellContent>
-      @defer (on viewport; prefetch on idle) {
+      <!-- not "on viewport": that runs change detection once per cell, see Lab900TableCellVisibilityObserver -->
+      @defer (when cellVisibility.visible(); prefetch on idle) {
         <lab900-table-cell-inner
           [cell]="cell()"
           lab900TableCellEvents
